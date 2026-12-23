@@ -127,3 +127,7 @@ Two notes worth having before reading:
 - [HIGGS](https://www.nexusmods.com/skyrimspecialedition/mods/43930) — hands that can hold an NPC
 - Icons by [Icons8](https://icons8.com)
 - AI was used in the making of this mod's source code
+
+## License
+
+GPL-3.0-or-later, with the modding and linking exceptions in [EXCEPTIONS.md](EXCEPTIONS.md). Parts by others: [THIRD_PARTY.md](THIRD_PARTY.md).
