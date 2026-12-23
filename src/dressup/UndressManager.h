@@ -174,7 +174,7 @@ namespace NPCEditor {
 
         static bool IsArmorEquipped(RE::Actor* actor, RE::TESObjectARMO* armor) {
             if (!actor || !armor) return false;
-            auto* worn = actor->GetWornArmor(armor->GetSlotMask());
+            auto* worn = actor->GetWornArmor(armor->GetSlotMask().get());
             return worn && worn->GetFormID() == armor->GetFormID();
         }
 

@@ -30,7 +30,7 @@ namespace {
         // at all. A missing RaceMenu or OBody merely hides one editor, which the
         // dependency block in the log already explains.
         if (g_missing3DUI && !g_warnedMissing3DUI) {
-            RE::DebugNotification("VR NPC Editor: 3DUI is missing, the menu is disabled");
+            RE::SendHUDMessage::ShowHUDMessage("VR NPC Editor: 3DUI is missing, the menu is disabled");
             g_warnedMissing3DUI = true;
         }
     }

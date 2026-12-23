@@ -224,7 +224,7 @@ namespace Skee {
         if (!geometry) return std::nullopt;
 
         auto& runtime = geometry->GetGeometryRuntimeData();
-        auto* effect = runtime.properties[RE::BSGeometry::States::kEffect].get();
+        auto* effect = runtime.shaderProperty.get();
         auto* shader = netimmerse_cast<RE::BSLightingShaderProperty*>(effect);
         if (!shader || !shader->material) return std::nullopt;
 
