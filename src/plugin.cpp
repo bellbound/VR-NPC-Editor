@@ -1,3 +1,4 @@
+#include "api/ThreeDUIInterface001.h"
 #include "Config.h"
 #include "dressup/UndressManager.h"
 #include "FrameHook.h"
@@ -25,6 +26,7 @@ namespace {
     // Reported once, on the first load screen, so the player learns why nothing happens.
     bool g_warnedMissing3DUI = false;
     bool g_missing3DUI = false;
+    bool g_old3DUI = false;
 
     void ReportMissingDependencies() {
         // Only 3DUI is worth interrupting the player for: without it there is no menu
@@ -32,6 +34,9 @@ namespace {
         // dependency block in the log already explains.
         if (g_missing3DUI && !g_warnedMissing3DUI) {
             RE::SendHUDMessage::ShowHUDMessage("VR NPC Editor: 3DUI is missing, the menu is disabled");
+            g_warnedMissing3DUI = true;
+        } else if (g_old3DUI && !g_warnedMissing3DUI) {
+            RE::SendHUDMessage::ShowHUDMessage("VR NPC Editor: 3DUI is too old, please update it to 0.10.13 or newer");
             g_warnedMissing3DUI = true;
         }
     }
@@ -124,6 +129,10 @@ void MessageHandler(SKSE::MessagingInterface::Message* message) {
             if (!NPCEditor::BodyMenuManager::GetSingleton()->Initialize()) {
                 spdlog::error("Body menu could not be initialised - 3DUI.dll may not be installed");
                 g_missing3DUI = true;
+            }
+
+            if (auto* ui = P3DUI::GetInterface001()) {
+                g_old3DUI = ui->GetInterfaceVersion() < P3DUI::P3DUI_INTERFACE_VERSION;
             }
 
             InputManager::GetSingleton()->Initialize();

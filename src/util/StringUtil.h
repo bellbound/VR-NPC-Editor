@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cctype>
+#include <exception>
+#include <filesystem>
 #include <string_view>
 
 namespace NPCEditor::Util {
@@ -22,6 +24,17 @@ namespace NPCEditor::Util {
             }
         }
         return true;
+    }
+
+    // path::string() throws for a name the Windows code page cannot spell, such as a Chinese
+    // file name on an English PC. Such a file is skipped instead of crashing the game.
+    inline bool HasPlainName(const std::filesystem::path& path) {
+        try {
+            (void)path.string();
+            return true;
+        } catch (const std::exception&) {
+            return false;
+        }
     }
 
 }  // namespace NPCEditor::Util

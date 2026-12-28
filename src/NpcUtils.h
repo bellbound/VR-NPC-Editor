@@ -23,18 +23,13 @@ namespace NpcUtils
         return true;
     }
 
-    // Only unique, named NPCs are offered the overlay editor. The reason was ODF, whose
-    // rules could target an NPC only by editorID - one a whole bandit template shares.
-    // RaceMenu persists per actor instead, so this is now a choice rather than a limit.
-    inline std::string GetPersistableEditorID(RE::Actor* actor)
+    // Only unique, named NPCs are offered the overlay editor. Never ask for the editorID here:
+    // the game keeps none for NPCs unless powerofthree's Tweaks is installed.
+    inline bool IsUniqueNamed(RE::Actor* actor)
     {
         auto* base = actor ? actor->GetActorBase() : nullptr;
-        if (!base || !base->IsUnique()) {
-            return {};
-        }
-
-        const char* editorId = base->GetFormEditorID();
-        return (editorId && *editorId) ? editorId : std::string{};
+        const char* name = base && base->IsUnique() ? base->GetName() : nullptr;
+        return name && *name;
     }
 
     // Get the Actor from a reference, or nullptr if not an actor

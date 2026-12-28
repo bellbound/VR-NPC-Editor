@@ -1,6 +1,7 @@
 #include "overlay/SlaveTatsImport.h"
 
 #include "Config.h"
+#include "util/StringUtil.h"
 
 #include <algorithm>
 #include <filesystem>
@@ -107,7 +108,7 @@ namespace NPCEditor::Overlay::SlaveTats {
 
         for (const auto& item : std::filesystem::directory_iterator(dir, ec)) {
             if (ec) break;
-            if (!item.is_regular_file(ec)) continue;
+            if (!item.is_regular_file(ec) || !Util::HasPlainName(item.path())) continue;
 
             auto ext = item.path().extension().string();
             std::transform(ext.begin(), ext.end(), ext.begin(),
@@ -227,7 +228,7 @@ namespace NPCEditor::Overlay::SlaveTats {
         size_t removed = 0;
         for (const auto& item : std::filesystem::directory_iterator(dir, ec)) {
             if (ec) break;
-            if (!item.is_regular_file(ec)) continue;
+            if (!item.is_regular_file(ec) || !Util::HasPlainName(item.path())) continue;
 
             const auto name = item.path().filename().string();
             if (name.rfind(kGeneratedPrefix, 0) != 0) continue;

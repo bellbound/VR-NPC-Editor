@@ -1,7 +1,7 @@
 {
     "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
     "name": "vr-npc-editor",
-    "version-string": "0.2.0",
+    "version-string": "0.3.0",
     "license": "GPL-3.0-or-later",
     "dependencies": [
         "commonlibsse-ng-fork",

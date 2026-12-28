@@ -42,11 +42,12 @@ Both editors share one **edit session**: undo reverts everything since you opene
 
 | | | |
 |---|---|---|
-| [3DUI](https://www.nexusmods.com/skyrimspecialedition/mods/169497) | required | the menus, and the actor-menu gesture |
+| [3DUI](https://www.nexusmods.com/skyrimspecialedition/mods/169497) 0.10.13 or newer | required | the menus, and the actor-menu gesture |
+| [VR Address Library](https://www.nexusmods.com/skyrimspecialedition/mods/58101) 0.250 or newer | required | without it the plugin does not start |
 | [Skyrim VR Tools](https://www.nexusmods.com/skyrimspecialedition/mods/27782) | required | controller input |
 | [HIGGS](https://www.nexusmods.com/skyrimspecialedition/mods/43930) | required | grabbing the NPC is the only way in |
 | [RacemenuVR](https://www.nexusmods.com/skyrimspecialedition/mods/156898) | overlay editor | SKEE, which owns the overlay slots |
-| [Overlay Distribution Framework](https://www.nexusmods.com/skyrimspecialedition/mods/155120) | overlay editor | the pack manifests, and persistence |
+| [Overlay Distribution Framework](https://www.nexusmods.com/skyrimspecialedition/mods/155120) | overlay editor | the pack manifests |
 | [OBody NG](https://www.nexusmods.com/skyrimspecialedition/mods/77016) | body editor | presets and weight; 4.4 and 5.x both work |
 | [OSkin NG](https://www.nexusmods.com/skyrimspecialedition/mods/199146) 1.2 or newer | optional | adds the skin stepper, and opens the body editor without OBody too |
 | [The New Gentleman](https://www.nexusmods.com/skyrimspecialedition/mods/104215) | optional | adds the addon stepper |
@@ -125,7 +126,7 @@ Two notes worth having before reading:
 
 ## Credits
 
-- [Overlay Distribution Framework](https://www.nexusmods.com/skyrimspecialedition/mods/155120) — the way an overlay outlives the session
+- [Overlay Distribution Framework](https://www.nexusmods.com/skyrimspecialedition/mods/155120) — the overlay packs
 - [RacemenuVR](https://www.nexusmods.com/skyrimspecialedition/mods/156898) and the SKEE overlay system
 - [OBody NG](https://www.nexusmods.com/skyrimspecialedition/mods/77016) — the preset handling the body editor is built on
 - [HIGGS](https://www.nexusmods.com/skyrimspecialedition/mods/43930) — hands that can hold an NPC

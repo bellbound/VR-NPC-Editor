@@ -38,11 +38,6 @@ sDefaultPack=
 ; are ordinary overlays, so any pack installed under
 ; Data\textures\actors\character\slavetats shows up in the menu, one pack icon
 ; per section. The SlaveTats mod itself is not needed and is never called.
-;
-; Only the tattoos actually applied to someone are ever declared to Overlay
-; Distribution Framework, and only so it can put them back on the next game start.
-; The rest stay between this menu and the pack, out of the pools other mods'
-; distribution rules draw from.
 bImportSlaveTats=1
 
 ; Build the overlay catalog shortly after a game loads, instead of waiting for the

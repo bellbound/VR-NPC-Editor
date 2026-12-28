@@ -34,7 +34,7 @@ What you choose stays on them - through saves, and through restarts.[/b][/quote]
 [size=4]One button takes their clothes off so you can see what you are doing, and puts them back when you close the menu - whether or not you remember to.[/size]
 
 [color=#ffe599][size=4][b]◈ Undo The Whole Sitting[/b][/size][/color]
-[size=4]One press puts their overlays, preset and weight back exactly as you found them. It reaches back to the moment you opened them, across both editors.[/size]
+[size=4]One press puts their overlays, preset and weight back exactly as you found them. It is in the body editor, and reaches back to the moment you opened them, across both editors.[/size]
 
 [color=#ffe599][size=4][b]◈ Edit Yourself[/b][/size][/color]
 [size=4]Flip the target button and the same menu acts on you instead, without letting go of the NPC.[/size]
@@ -43,23 +43,30 @@ What you choose stays on them - through saves, and through restarts.[/b][/quote]
 [size=4]Grab the glowing orb to move the menu anywhere around you, or pull the trigger on it to close.[/size]
 
 [color=#ffe599][size=4][b]◈ It Is Still There Tomorrow[/b][/size][/color]
-[size=4]Everything you apply is written out as an Overlay Distribution Framework rule, so the NPC is still wearing it after a restart - and on any save where you meet them.[/size]
+[size=4]RaceMenu keeps everything you apply in your save, so the NPC is still wearing it the next time you load.[/size]
+
+[color=#ffe599][size=4][b]◈ Pick Their Skin[/b][/size][/color]
+[size=4]With OSkin NG installed, the body editor also steps through the skins that fit them. Tap the skin icon to let OSkin's own rules decide again.[/size]
 
 [color=#ffe599][size=4][b]◈ The New Gentleman[/b][/size][/color]
-[size=4]If TNG is installed, the body editor grows two more steppers - the addons it offers that actor, and the size to wear them at. With all four steppers on offer the menu folds into two columns of two instead of one tall stack.[/size]
+[size=4]If TNG is installed, the body editor grows two more steppers - the addons it offers that actor, and the size to wear them at. With all of these on offer the menu folds into two columns of two instead of one tall stack.[/size]
 
 
 [center][color=#ffd966][size=5][b]REQUIREMENTS[/b][/size][/color][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/169497]3DUI[/url][/size][/b][/center]
+[center][size=4][i]version 0.10.13 or newer.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/27782]Skyrim VR Tools[/url][/size][/b][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/43930]HIGGS[/url][/size][/b][/center]
 [center][size=4][i]the menu is opened by grabbing an NPC, so it cannot be reached without it.[/i][/size][/center]
-[center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/58101]Address Library for Skyrim VR[/url][/size][/b][/center]
+[center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/58101]VR Address Library for SKSEVR[/url][/size][/b][/center]
+[center][size=4][i]version 0.250 or newer - with an older one the mod does not start.[/i][/size][/center]
 [center][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/156898]RacemenuVR[/url] & [url=https://www.nexusmods.com/skyrimspecialedition/mods/155120]Overlay Distribution Framework[/url][/size][/b][/center]
 [center][size=4][i]not required, but the overlay editor needs both - one puts overlays on, the other keeps them there. Plus any ODF overlay packs you want to browse.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/77016]OBody NG[/url][/size][/b][/center]
-[center][size=4][i]not required, but the body editor needs it for presets and weight.[/i][/size][/center]
+[center][size=4][i]not required, but the body editor needs it for presets and weight. 4.4 and 5 both work.[/i][/size][/center]
+[center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/199146]OSkin NG[/url][/size][/b][/center]
+[center][size=4][i]not required, adds a skin stepper to the body editor. Version 1.2 or newer.[/i][/size][/center]
 [center][b][size=4][url=https://www.nexusmods.com/skyrimspecialedition/mods/104215]The New Gentleman[/url][/size][/b][/center]
 [center][size=4][i]not required, adds the addon stepper to the body editor when it is installed.[/i][/size][/center]
 [center][/center]
@@ -106,6 +113,7 @@ Weight is stored on the base record, so that stepper also only appears on unique
 [b]bEnableBodyMenu[/b] - hide the body editor entirely, even with OBody installed.
 [b]bEnableWeightButton[/b] - hide the weight stepper.
 [b]bEnableTngAddon[/b] - hide the TNG addon stepper.
+[b]bEnableSkin[/b] - hide the skin stepper.
 [b]iPresetRepeatDelayMs[/b] and [b]iPresetRepeatIntervalMs[/b] - how long an arrow has to be held before it starts stepping on its own, and how fast it steps after that.
 [b]iWeightResetDebounceMs[/b], [b]iTngApplyDebounceMs[/b] and [b]iTngPrimeTimeoutMs[/b] - timings for changes that re-equip or re-skin the actor. Leave these alone unless something is misbehaving.
 
@@ -152,7 +160,8 @@ Weight is stored on the base record, so that stepper also only appears on unique
 [size=4]◈ [url=https://www.nexusmods.com/skyrimspecialedition/mods/77016]OBody NG[/url] - for the preset handling the body editor is built on.[/size]
 [size=4]◈ [url=https://www.nexusmods.com/skyrimspecialedition/mods/43930]HIGGS[/url] - for hands that can hold an NPC in the first place.[/size]
 [size=4]◈ AI was used in the making of this mod's source code.[/size]
-[size=4]◈ Icons by Icons8.[/size]
+[size=4]◈ [url=https://www.nexusmods.com/skyrimspecialedition/mods/199146]OSkin NG[/url] - for the skins.[/size]
+[size=4]◈ Icons by [url=https://icons8.com]Icons8[/url].[/size]
 
 
 [center][color=#ffd966][size=5][b]SOURCE CODE[/b][/size][/color][/center]

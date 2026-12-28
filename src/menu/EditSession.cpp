@@ -5,8 +5,7 @@
 #include "dressup/UndressManager.h"
 #include "obody/ObodyBridge.h"
 #include "oskin/OskinBridge.h"
-#include "overlay/OverlayCatalog.h"
-#include "overlay/OverlayStateManager.h"
+#include "overlay/OverlayHistory.h"
 
 namespace NPCEditor {
     EditSession* EditSession::GetSingleton() {
@@ -34,20 +33,27 @@ namespace NPCEditor {
 
         auto* base = actor->GetActorBase();
         m_weight = base ? base->weight : 0.0f;
+        // Someone OBody has not seen yet has no preset, and Undo would have none to go back to.
+        Obody::EnsureProcessed(actor);
         m_preset = Obody::GetAssignedPreset(actor);
         m_skinPicked = Oskin::IsPicked(actor);
         m_skin = Oskin::GetSkin(actor);
 
-        m_overlays.clear();
-        auto* state = Overlay::StateManager::GetSingleton();
-        state->SyncFromActor(actor);
-        if (const auto* actorState = state->Find(actor)) {
-            for (const auto& applied : actorState->applied) m_overlays.push_back(applied.qualifiedId);
-        }
+        SnapshotOverlays();
 
         spdlog::info("Session: opened on {:08X} ({}) - preset='{}' weight={:.0f} skin='{}'{} overlays={}",
                      actor->GetFormID(), actor->GetName(), m_preset, m_weight, m_skin,
                      m_skinPicked ? " (picked)" : "", m_overlays.size());
+    }
+
+    void EditSession::SnapshotOverlays() {
+        m_overlays.clear();
+        auto* actor = GetActor();
+        if (!m_active || !actor) return;
+
+        auto* state = Overlay::StateManager::GetSingleton();
+        state->SyncFromActor(actor);
+        if (const auto* actorState = state->Find(actor)) m_overlays = actorState->applied;
     }
 
     void EditSession::End() {
@@ -55,9 +61,9 @@ namespace NPCEditor {
 
         // Always, regardless of Undo: undressing is how you see the body while editing,
         // never something to leave an NPC standing in.
-        if (auto* actor = GetActor()) {
-            auto* undress = UndressManager::GetSingleton();
-            if (undress->IsUndressed(actor)) {
+        auto* undress = UndressManager::GetSingleton();
+        for (RE::Actor* actor : {GetActor(), static_cast<RE::Actor*>(RE::PlayerCharacter::GetSingleton())}) {
+            if (actor && undress->IsUndressed(actor)) {
                 spdlog::info("Session: redressing {:08X} on close", actor->GetFormID());
                 undress->Redress(actor);
             }
@@ -84,23 +90,13 @@ namespace NPCEditor {
 
         spdlog::info("Session: undoing everything since open on {:08X}", actor->GetFormID());
 
-        // Overlays: clear what is on the actor now, then put the snapshot back. Going
-        // through the catalog rather than the raw slots keeps the state manager's record
-        // and the actor's slots in step.
-        auto* state = Overlay::StateManager::GetSingleton();
-        const size_t cleared = state->ClearAll(actor);
-
-        size_t restored = 0;
-        const auto* catalog = Overlay::Catalog::GetSingleton();
-        for (const auto& qualifiedId : m_overlays) {
-            const auto* entry = catalog->FindEntry(qualifiedId);
-            if (!entry) {
-                spdlog::warn("Session: '{}' is no longer in the catalog, cannot restore it", qualifiedId);
-                continue;
-            }
-            if (state->Apply(actor, *entry)) ++restored;
+        // Left alone when they did not change: an overlay from another mod has no tint on
+        // record, so writing it again would repaint it in its pack's colour.
+        const auto now = Overlay::History::Capture(actor);
+        if (now != m_overlays) {
+            spdlog::info("Session: overlays {} -> {}", now.size(), m_overlays.size());
+            Overlay::History::Restore(actor, m_overlays);
         }
-        spdlog::info("Session: overlays - cleared {}, restored {}", cleared, restored);
 
         // Weight before the preset, so the single 3D reset below covers both.
         auto* base = actor->GetActorBase();
@@ -111,7 +107,8 @@ namespace NPCEditor {
             actor->DoReset3D(true);
         }
 
-        if (!m_preset.empty()) {
+        // An empty name takes the preset off again.
+        if (weightChanged ? !m_preset.empty() : Obody::GetAssignedPreset(actor) != m_preset) {
             spdlog::info("Session: restoring preset '{}'", m_preset);
             Obody::ApplyPreset(actor, m_preset);
         } else if (weightChanged) {

@@ -235,7 +235,7 @@ namespace NPCEditor::Health {
 
     bool CanEditOverlays(RE::Actor* actor) {
         if (!actor || !IsFeatureAvailable(Feature::Overlays)) return false;
-        return !NpcUtils::GetPersistableEditorID(actor).empty();
+        return NpcUtils::IsUniqueNamed(actor);
     }
 
     bool CanEditBody(RE::Actor* actor) {

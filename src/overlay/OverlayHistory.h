@@ -43,13 +43,13 @@ namespace NPCEditor::Overlay {
 
         void Clear();
 
+        // Takes every overlay of ours off `actor` and puts `snapshot` on instead.
+        static void Restore(RE::Actor* actor, const Snapshot& snapshot);
+
     private:
         History() = default;
         History(const History&) = delete;
         History& operator=(const History&) = delete;
-
-        // Takes every overlay of ours off `actor` and puts `snapshot` on instead.
-        static void Restore(RE::Actor* actor, const Snapshot& snapshot);
 
         std::vector<Snapshot> m_undo;
         std::vector<Snapshot> m_redo;

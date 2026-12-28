@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "overlay/OverlayStateManager.h"
+
 namespace NPCEditor {
     // One snapshot per NPC you sit down to edit, shared by both editors.
     //
@@ -23,7 +25,11 @@ namespace NPCEditor {
         // the way back.
         void Begin(RE::Actor* actor);
 
-        // Redresses the actor and drops the snapshot.
+        // Reads the overlays again. For when the catalog was not ready at Begin: nothing can
+        // have changed them before it is.
+        void SnapshotOverlays();
+
+        // Redresses the actor, and the player if they were the target, and drops the snapshot.
         void End();
 
         bool IsActive() const { return m_active; }
@@ -51,6 +57,6 @@ namespace NPCEditor {
         float m_weight = 0.0f;                 // TESNPC::weight at open
         std::string m_skin;                    // OSkin skin at open, only meaningful when picked
         bool m_skinPicked = false;             // false: OSkin's rules decided
-        std::vector<std::string> m_overlays;   // qualifiedIds applied at open
+        std::vector<Overlay::StateManager::Applied> m_overlays;   // with slot and tint, at open
     };
 }

@@ -3,6 +3,7 @@
 #include "Config.h"
 #include "FrameHook.h"
 #include "overlay/SlaveTatsImport.h"
+#include "util/StringUtil.h"
 #include "util/TextureUtil.h"
 
 #include <algorithm>
@@ -205,7 +206,7 @@ namespace NPCEditor::Overlay {
         spdlog::info("Catalog: scanning {}", dir.string());
         for (const auto& item : std::filesystem::directory_iterator(dir, ec)) {
             if (ec) break;
-            if (!item.is_regular_file(ec)) continue;
+            if (!item.is_regular_file(ec) || !Util::HasPlainName(item.path())) continue;
 
             auto ext = item.path().extension().string();
             std::transform(ext.begin(), ext.end(), ext.begin(),

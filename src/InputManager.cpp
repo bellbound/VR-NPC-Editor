@@ -154,7 +154,7 @@ bool InputManager::OnControllerStateChanged(
 
 	// Debug: log full state when it changes
 	if (currentButtons != lastButtons) {
-		spdlog::info("[{}] State change: 0x{:X} -> 0x{:X}", isLeft ? "Left" : "Right", lastButtons, currentButtons);
+		spdlog::trace("[{}] State change: 0x{:X} -> 0x{:X}", isLeft ? "Left" : "Right", lastButtons, currentButtons);
 	}
 
 	// Detect newly pressed buttons (bits that are now 1 but were 0)
@@ -163,13 +163,13 @@ bool InputManager::OnControllerStateChanged(
 	uint64_t newlyReleased = lastButtons & ~currentButtons;
 
 	if (newlyPressed) {
-		spdlog::info("[{}] Button PRESSED: {} (mask: 0x{:X})", isLeft ? "Left" : "Right", GetButtonName(newlyPressed), newlyPressed);
+		spdlog::trace("[{}] Button PRESSED: {} (mask: 0x{:X})", isLeft ? "Left" : "Right", GetButtonName(newlyPressed), newlyPressed);
 		uint64_t blocked = instance->InvokeCallbacks(isLeft, false, newlyPressed);
 		s_blockedHeldButtons[handIndex] |= blocked;  // Remember blocked buttons while held
 	}
 
 	if (newlyReleased) {
-		spdlog::info("[{}] Button RELEASED: {} (mask: 0x{:X})", isLeft ? "Left" : "Right", GetButtonName(newlyReleased), newlyReleased);
+		spdlog::trace("[{}] Button RELEASED: {} (mask: 0x{:X})", isLeft ? "Left" : "Right", GetButtonName(newlyReleased), newlyReleased);
 		instance->InvokeCallbacks(isLeft, true, newlyReleased);
 		s_blockedHeldButtons[handIndex] &= ~newlyReleased;  // Stop blocking on release
 	}

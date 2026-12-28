@@ -122,6 +122,9 @@ namespace NPCEditor::Overlay {
     void StateManager::SyncFromActor(RE::Actor* actor) {
         if (!actor || !Skee::IsAvailable()) return;
 
+        // Without the catalog no texture is recognised, and the record would be emptied.
+        if (!Catalog::GetSingleton()->IsReady()) return;
+
         auto* state = GetOrCreate(actor);
         if (!state) return;
 

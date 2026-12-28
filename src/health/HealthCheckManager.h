@@ -41,7 +41,7 @@ namespace NPCEditor::Health {
     // because OBody stores its assignment per actor instance rather than per base.
     bool AnyEditorAvailable(RE::Actor* actor);
 
-    // Overlays can be committed for this specific actor (unique, with an editorID).
+    // Overlays can be committed for this specific actor (unique and named).
     bool CanEditOverlays(RE::Actor* actor);
     bool CanEditBody(RE::Actor* actor);
     bool CanEditSkin(RE::Actor* actor);

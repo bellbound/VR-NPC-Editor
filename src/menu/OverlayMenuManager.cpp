@@ -424,6 +424,7 @@ namespace NPCEditor::Overlay {
                 return;
             }
             SelectDefaultPack();
+            EditSession::GetSingleton()->SnapshotOverlays();
 
             // Takes the status line off "Loading overlays..." on its way past.
             RefreshAll();
