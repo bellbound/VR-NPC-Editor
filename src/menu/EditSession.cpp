@@ -4,6 +4,7 @@
 
 #include "dressup/UndressManager.h"
 #include "obody/ObodyBridge.h"
+#include "oskin/OskinBridge.h"
 #include "overlay/OverlayCatalog.h"
 #include "overlay/OverlayStateManager.h"
 
@@ -34,6 +35,8 @@ namespace NPCEditor {
         auto* base = actor->GetActorBase();
         m_weight = base ? base->weight : 0.0f;
         m_preset = Obody::GetAssignedPreset(actor);
+        m_skinPicked = Oskin::IsPicked(actor);
+        m_skin = Oskin::GetSkin(actor);
 
         m_overlays.clear();
         auto* state = Overlay::StateManager::GetSingleton();
@@ -42,8 +45,9 @@ namespace NPCEditor {
             for (const auto& applied : actorState->applied) m_overlays.push_back(applied.qualifiedId);
         }
 
-        spdlog::info("Session: opened on {:08X} ({}) - preset='{}' weight={:.0f} overlays={}",
-                     actor->GetFormID(), actor->GetName(), m_preset, m_weight, m_overlays.size());
+        spdlog::info("Session: opened on {:08X} ({}) - preset='{}' weight={:.0f} skin='{}'{} overlays={}",
+                     actor->GetFormID(), actor->GetName(), m_preset, m_weight, m_skin,
+                     m_skinPicked ? " (picked)" : "", m_overlays.size());
     }
 
     void EditSession::End() {
@@ -113,6 +117,15 @@ namespace NPCEditor {
         } else if (weightChanged) {
             // No preset to reapply, but the reset above dropped the morphs.
             Obody::ReapplyMorphs(actor);
+        }
+
+        if (Oskin::IsPicked(actor) != m_skinPicked || Oskin::GetSkin(actor) != m_skin) {
+            spdlog::info("Session: restoring skin '{}'{}", m_skin, m_skinPicked ? "" : " (by OSkin's rules)");
+            if (m_skinPicked) {
+                Oskin::SetSkin(actor, m_skin);
+            } else {
+                Oskin::FollowRules(actor);
+            }
         }
 
         m_changed = false;

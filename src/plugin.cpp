@@ -11,6 +11,7 @@
 #include "menu/MenuRouter.h"
 #include "menu/OverlayMenuManager.h"
 #include "obody/ObodyBridge.h"
+#include "oskin/OskinBridge.h"
 #include "overlay/OdfCleanup.h"
 #include "overlay/OverlayCatalog.h"
 #include "overlay/OverlayStateManager.h"
@@ -91,6 +92,7 @@ void MessageHandler(SKSE::MessagingInterface::Message* message) {
             // interface handshakes have someone left to answer them.
             Skee::Initialize();
             NPCEditor::Obody::Initialize();
+            NPCEditor::Oskin::Initialize();
 
             auto* messaging = SKSE::GetMessagingInterface();
             HiggsPluginAPI::GetHiggsInterface001(messaging);

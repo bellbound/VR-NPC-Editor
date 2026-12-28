@@ -11,6 +11,7 @@
 #include "menu/EditSession.h"
 #include "menu/MenuRouter.h"
 #include "obody/ObodyBridge.h"
+#include "oskin/OskinBridge.h"
 #include "tng/TngBridge.h"
 
 namespace NPCEditor {
@@ -45,6 +46,12 @@ namespace NPCEditor {
         constexpr const char* kSizeIconId   = "vrnpce_body_size_icon";
         constexpr const char* kSizeNextId   = "vrnpce_body_size_next";
 
+        constexpr const char* kSkinRowId    = "vrnpce_body_skinrow";
+        constexpr const char* kSkinTextId   = "vrnpce_body_skintext";
+        constexpr const char* kSkinPrevId   = "vrnpce_body_skin_prev";
+        constexpr const char* kSkinIconId   = "vrnpce_body_skin_icon";
+        constexpr const char* kSkinNextId   = "vrnpce_body_skin_next";
+
         constexpr const char* kAnchorId   = "vrnpce_body_orb";
         constexpr const char* kUndoId     = "vrnpce_tool_undo";
         constexpr const char* kDoneId     = "vrnpce_tool_done";
@@ -56,6 +63,7 @@ namespace NPCEditor {
         constexpr const char* kTexUndo     = "textures\\VRNPCEditor\\cross.dds";
         constexpr const char* kTexDone     = "textures\\VRNPCEditor\\check.dds";
         constexpr const char* kTexAddon    = "textures\\VRNPCEditor\\tng-addon.dds";
+        constexpr const char* kTexSkin     = "textures\\VRNPCEditor\\skin.dds";
 
         // The five size categories fill a gauge the same way the five weight steps
         // do - see SizeTexture below.
@@ -86,6 +94,10 @@ namespace NPCEditor {
         constexpr float kPresetRowZ  = kPresetTextZ + kTextGap;
         constexpr float kWeightTextZ = kPresetRowZ + kGroupGap;
         constexpr float kWeightRowZ  = kWeightTextZ + kTextGap;
+        // The skin sits here when there is one, and lifts the two TNG steppers by one stepper.
+        constexpr float kSkinTextZ   = kWeightRowZ + kGroupGap;
+        constexpr float kSkinRowZ    = kSkinTextZ + kTextGap;
+        constexpr float kStepperZ    = kGroupGap + kTextGap;
         constexpr float kAddonTextZ  = kWeightRowZ + kGroupGap;
         constexpr float kAddonRowZ   = kAddonTextZ + kTextGap;
         constexpr float kSizeTextZ   = kAddonRowZ + kGroupGap;
@@ -106,6 +118,10 @@ namespace NPCEditor {
         // orb, and with the orb gone there is nothing left in there to clear.
         constexpr float kGridTopTextZ    = kGridBottomRowZ + kGroupGap;
         constexpr float kGridTopRowZ     = kGridTopTextZ + kTextGap;
+
+        // The skin, in the middle above both columns.
+        constexpr float kGridSkinTextZ   = kGridTopRowZ + kGroupGap;
+        constexpr float kGridSkinRowZ    = kGridSkinTextZ + kTextGap;
 
         // How far either column sits from the middle. A stepper is three elements at 8.0
         // spacing, so its outer elements sit 8 either side of its own centre: at 14 out,
@@ -260,6 +276,8 @@ namespace NPCEditor {
         m_sizeText   = makeText(kSizeTextId, kRowTextScale);
         m_addonRow   = makeRow(kAddonRowId);
         m_addonText  = makeText(kAddonTextId, kRowTextScale);
+        m_skinRow    = makeRow(kSkinRowId);
+        m_skinText   = makeText(kSkinTextId, kRowTextScale);
         m_weightRow  = makeRow(kWeightRowId);
         m_weightText = makeText(kWeightTextId, kRowTextScale);
         m_presetRow  = makeRow(kPresetRowId);
@@ -283,7 +301,8 @@ namespace NPCEditor {
 
         // Only a change of layout actually moves anything, and only then is the dance
         // below worth its flicker.
-        const bool moving = grid != m_gridLayout;
+        const bool skin = HasSkinRow();
+        const bool moving = grid != m_gridLayout || skin != m_skinLayout;
 
         auto place = [moving](P3DUI::Positionable* thing, float x, float z) {
             if (!thing) return;
@@ -311,11 +330,16 @@ namespace NPCEditor {
             place(m_presetText, -kGridColumnX, kGridBottomTextZ);
             place(m_sizeRow,     kGridColumnX, kGridBottomRowZ);
             place(m_sizeText,    kGridColumnX, kGridBottomTextZ);
+            place(m_skinRow,     0.0f, kGridSkinRowZ);
+            place(m_skinText,    0.0f, kGridSkinTextZ);
         } else {
-            place(m_sizeRow,    0.0f, kSizeRowZ);
-            place(m_sizeText,   0.0f, kSizeTextZ);
-            place(m_addonRow,   0.0f, kAddonRowZ);
-            place(m_addonText,  0.0f, kAddonTextZ);
+            const float lift = skin ? kStepperZ : 0.0f;
+            place(m_sizeRow,    0.0f, kSizeRowZ + lift);
+            place(m_sizeText,   0.0f, kSizeTextZ + lift);
+            place(m_addonRow,   0.0f, kAddonRowZ + lift);
+            place(m_addonText,  0.0f, kAddonTextZ + lift);
+            place(m_skinRow,    0.0f, kSkinRowZ);
+            place(m_skinText,   0.0f, kSkinTextZ);
             place(m_weightRow,  0.0f, kWeightRowZ);
             place(m_weightText, 0.0f, kWeightTextZ);
             place(m_presetRow,  0.0f, kPresetRowZ);
@@ -349,6 +373,7 @@ namespace NPCEditor {
                                                            : "a single column");
         }
         m_gridLayout = grid;
+        m_skinLayout = skin;
     }
 
     RE::Actor* BodyMenuManager::GetTargetActor() const {
@@ -402,6 +427,7 @@ namespace NPCEditor {
         // themselves make.
         if (m_tngPending) CommitAddon();
         if (m_tngSizePending) CommitSize();
+        if (m_skinPending) CommitSkin();
 
         if (m_root) {
             m_root->EndPositioning();
@@ -435,11 +461,14 @@ namespace NPCEditor {
             }
         }
 
+        LoadSkins();
+
         // Before the rows are filled, so a row that has to move does it while empty.
         LayoutRows();
 
         PopulateSizeRow();
         PopulateAddonRow();
+        PopulateSkinRow();
         PopulateWeightRow();
         PopulatePresetRow();
         PopulateToolRow();
@@ -448,8 +477,9 @@ namespace NPCEditor {
         UpdateWeightText();
         UpdateAddonText();
         UpdateSizeText();
+        UpdateSkinText();
 
-        if (m_presets.empty()) {
+        if (m_presets.empty() && Obody::IsAvailable()) {
             ShowInfo(Obody::IsReady() ? L"No BodySlide presets for this actor"
                                       : L"OBody is busy, try again in a moment");
         } else {
@@ -608,6 +638,38 @@ namespace NPCEditor {
         });
     }
 
+    void BodyMenuManager::PopulateSkinRow() {
+        if (!m_skinRow) return;
+
+        m_skinIcon = nullptr;
+        m_skinRow->Clear();
+
+        if (!HasSkinRow()) {
+            m_skinRow->SetVisible(false);
+            if (m_skinText) m_skinText->SetVisible(false);
+            return;
+        }
+
+        PopulateHidden(m_skinRow, [this] {
+            auto add = [this](const char* id, const char* texture, const wchar_t* tooltip) -> P3DUI::Element* {
+                auto config = P3DUI::ElementConfig::Default(id);
+                config.texturePath = texture;
+                config.tooltip = tooltip;
+                config.scale = kElementScale;
+                config.facingMode = P3DUI::FacingMode::None;
+
+                auto* element = m_api->CreateElement(config);
+                if (element) m_skinRow->AddChild(element);
+                return element;
+            };
+
+            const auto tooltip = SkinTooltip();
+            add(kSkinPrevId, kTexPrev, L"Previous skin - hold to run through them");
+            m_skinIcon = add(kSkinIconId, kTexSkin, tooltip.c_str());
+            add(kSkinNextId, kTexNext, L"Next skin - hold to run through them");
+        });
+    }
+
     void BodyMenuManager::PopulateToolRow() {
         if (!m_toolRow) return;
 
@@ -691,6 +753,8 @@ namespace NPCEditor {
                 else if (m_repeatId == kAddonNextId)  StepAddon(1);
                 else if (m_repeatId == kSizePrevId)   StepSize(-1);
                 else if (m_repeatId == kSizeNextId)   StepSize(1);
+                else if (m_repeatId == kSkinPrevId)   StepSkin(-1);
+                else if (m_repeatId == kSkinNextId)   StepSkin(1);
             }
         }
 
@@ -698,6 +762,13 @@ namespace NPCEditor {
             const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_weightRequestedAt);
             if (waited.count() >= Config::options.weightResetDebounceMs) {
                 CommitWeight();
+            }
+        }
+
+        if (m_skinPending) {
+            const auto waited = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_skinRequestedAt);
+            if (waited.count() >= Config::options.skinApplyDebounceMs) {
+                CommitSkin();
             }
         }
 
@@ -842,6 +913,94 @@ namespace NPCEditor {
         actor->DoReset3D(true);
         // The reset rebuilds the model from the base record, dropping OBody's morphs.
         Obody::ReapplyMorphs(actor);
+    }
+
+    // ===== OSkin skin =====
+
+    void BodyMenuManager::LoadSkins() {
+        m_skins.clear();
+        m_skinIndex = 0;
+        m_skinPending = false;
+
+        auto* actor = GetTargetActor();
+        if (!Health::CanEditSkin(actor)) return;
+
+        m_skins = Oskin::GetSkinsFor(actor);
+        m_skins.insert(m_skins.begin(), std::string{});
+
+        const auto current = Oskin::GetSkin(actor);
+        m_skinPicked = Oskin::IsPicked(actor);
+
+        auto found = std::ranges::find(m_skins, current);
+        // The rules may give a skin OSkin's own menu hides.
+        if (found == m_skins.end()) found = m_skins.insert(m_skins.begin() + 1, current);
+        m_skinIndex = static_cast<size_t>(found - m_skins.begin());
+
+        spdlog::info("Body menu: {} skin(s) fit, on '{}'{}", m_skins.size() - 1, current,
+                     m_skinPicked ? " (picked)" : " (by OSkin's rules)");
+    }
+
+    std::wstring BodyMenuManager::SkinLabel() const {
+        const auto& name = m_skins[m_skinIndex];
+        return (name.empty() ? std::wstring(L"Default skin") : Widen(name)) +
+               (m_skinPicked ? L"" : L" (by the rules)");
+    }
+
+    std::wstring BodyMenuManager::SkinTooltip() const {
+        if (!HasSkinRow()) return L"No skins";
+        return SkinLabel() + L" (" + std::to_wstring(m_skinIndex + 1) + L"/" +
+               std::to_wstring(m_skins.size()) + L") - tap to let OSkin's rules decide";
+    }
+
+    void BodyMenuManager::UpdateSkinText() {
+        if (!m_skinText) return;
+
+        if (!HasSkinRow()) {
+            m_skinText->SetVisible(false);
+            return;
+        }
+
+        m_skinText->SetText(SkinLabel().c_str());
+        m_skinText->SetVisible(true);
+        if (m_skinIcon) m_skinIcon->SetTooltip(SkinTooltip().c_str());
+    }
+
+    void BodyMenuManager::StepSkin(int delta) {
+        if (!HasSkinRow()) return;
+
+        m_skinIndex = (m_skinIndex + static_cast<size_t>(delta) + m_skins.size()) % m_skins.size();
+        m_skinPicked = true;
+        m_skinPending = true;
+        m_skinRequestedAt = Clock::now();
+
+        const bool hadChanges = EditSession::GetSingleton()->HasChanges();
+        EditSession::GetSingleton()->NoteChange("skin");
+        if (!hadChanges) m_toolRowDirty = true;
+
+        UpdateSkinText();
+    }
+
+    void BodyMenuManager::FollowSkinRules() {
+        if (!HasSkinRow() || !m_skinPicked) return;
+
+        Oskin::FollowRules(GetTargetActor());
+        LoadSkins();
+
+        const bool hadChanges = EditSession::GetSingleton()->HasChanges();
+        EditSession::GetSingleton()->NoteChange("skin");
+        if (!hadChanges) m_toolRowDirty = true;
+
+        UpdateSkinText();
+    }
+
+    void BodyMenuManager::CommitSkin() {
+        m_skinPending = false;
+
+        auto* actor = GetTargetActor();
+        if (!actor || !HasSkinRow()) return;
+
+        spdlog::info("Body menu: skin '{}' for '{}'", m_skins[m_skinIndex], actor->GetName());
+        if (!Oskin::SetSkin(actor, m_skins[m_skinIndex])) ShowInfo(L"OSkin would not apply that skin");
     }
 
     // ===== TNG addon =====
@@ -1076,6 +1235,7 @@ namespace NPCEditor {
     void BodyMenuManager::UndoChanges() {
         // The session owns the snapshot, so this reverts the overlay side too - the two
         // editors are one sitting as far as the player is concerned.
+        m_skinPending = false;
         EditSession::GetSingleton()->Undo();
 
         // The addon is not in the session snapshot: EditSession::Begin is synchronous
@@ -1125,7 +1285,8 @@ namespace NPCEditor {
         const bool isStepper = id == kPresetPrevId || id == kPresetNextId ||
                                id == kWeightPrevId || id == kWeightNextId ||
                                id == kAddonPrevId  || id == kAddonNextId  ||
-                               id == kSizePrevId   || id == kSizeNextId;
+                               id == kSizePrevId   || id == kSizeNextId   ||
+                               id == kSkinPrevId   || id == kSkinNextId;
 
         switch (event->type) {
             case P3DUI::EventType::ActivateDown: {
@@ -1142,6 +1303,8 @@ namespace NPCEditor {
                     else if (id == kAddonNextId)  StepAddon(1);
                     else if (id == kSizePrevId)   StepSize(-1);
                     else if (id == kSizeNextId)   StepSize(1);
+                    else if (id == kSkinPrevId)   StepSkin(-1);
+                    else if (id == kSkinNextId)   StepSkin(1);
                     return true;
                 }
                 if (id == kWeightIconId) {
@@ -1160,6 +1323,10 @@ namespace NPCEditor {
                     ResetAddon();
                     return true;
                 }
+                if (id == kSkinIconId) {
+                    FollowSkinRules();
+                    return true;
+                }
                 return false;
             }
 
@@ -1169,7 +1336,7 @@ namespace NPCEditor {
                     return true;
                 }
                 if (id == kWeightIconId || id == kPresetIconId || id == kAddonIconId ||
-                    id == kSizeIconId) {
+                    id == kSizeIconId || id == kSkinIconId) {
                     return true;
                 }
 
@@ -1202,7 +1369,8 @@ namespace NPCEditor {
 
             case P3DUI::EventType::HoverEnter:
                 return isStepper || id == kPresetIconId || id == kWeightIconId ||
-                       id == kAddonIconId || id == kSizeIconId || id == kAnchorId ||
+                       id == kAddonIconId || id == kSizeIconId || id == kSkinIconId ||
+                       id == kAnchorId ||
                        id == kUndoId || id == kDoneId;
 
             default:

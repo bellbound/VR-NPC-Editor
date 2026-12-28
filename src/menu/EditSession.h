@@ -18,7 +18,7 @@ namespace NPCEditor {
     public:
         static EditSession* GetSingleton();
 
-        // Snapshots the actor's preset, weight and overlays. Re-opening the same actor
+        // Snapshots the actor's preset, weight, skin and overlays. Re-opening the same actor
         // while a session is live keeps the original snapshot, so Undo still reaches all
         // the way back.
         void Begin(RE::Actor* actor);
@@ -35,7 +35,7 @@ namespace NPCEditor {
         // Called by whichever editor just changed something.
         void NoteChange(const char* what);
 
-        // Restores preset, weight and overlays as they were when the session began.
+        // Restores preset, weight, skin and overlays as they were when the session began.
         void Undo();
 
     private:
@@ -49,6 +49,8 @@ namespace NPCEditor {
 
         std::string m_preset;                  // OBody preset assigned at open, may be empty
         float m_weight = 0.0f;                 // TESNPC::weight at open
+        std::string m_skin;                    // OSkin skin at open, only meaningful when picked
+        bool m_skinPicked = false;             // false: OSkin's rules decided
         std::vector<std::string> m_overlays;   // qualifiedIds applied at open
     };
 }

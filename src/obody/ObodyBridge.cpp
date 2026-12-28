@@ -94,13 +94,18 @@ namespace NPCEditor::Obody {
     void Initialize() {
         if (g_api) return;
 
-        OBody::API::SKSEMessages::RequestPluginInterface request{};
-        request.version = OBody::API::PluginAPIVersion::Latest;
-        request.pluginInterface = &g_api;
-        request.readinessEventListener = &GetListener();
+        // OBody 5.3 answers v3; 4.4 knows only v1 and refuses a newer request.
+        using Version = OBody::API::PluginAPIVersion;
+        for (const auto version : {Version::v3, Version::v1}) {
+            OBody::API::SKSEMessages::RequestPluginInterface request{};
+            request.version = version;
+            request.pluginInterface = &g_api;
+            request.readinessEventListener = &GetListener();
 
-        SKSE::GetMessagingInterface()->Dispatch(
-            decltype(request)::type, &request, sizeof(request), "OBody");
+            SKSE::GetMessagingInterface()->Dispatch(
+                decltype(request)::type, &request, sizeof(request), "OBody");
+            if (g_api) break;
+        }
 
         if (!g_api) {
             g_status = "not installed (no response to RequestPluginInterface)";

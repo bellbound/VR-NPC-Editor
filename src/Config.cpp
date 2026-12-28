@@ -91,6 +91,14 @@ iTngApplyDebounceMs=400
 ; the addon row hidden. TNG has no C++ interface, so the addon list has to come back
 ; through the Papyrus VM, which answers a frame or more after being asked.
 iTngPrimeTimeoutMs=2000
+
+; Show the skin stepper (0=off, 1=on). It only appears when OSkin NG is installed
+; and has a skin that fits the actor.
+bEnableSkin=1
+
+; How long to rest on a skin before it is put on, in milliseconds, so that running
+; through the list does not load the textures of every skin on the way.
+iSkinApplyDebounceMs=250
 )";
 
     // ===== Low-level INI readers using Windows API =====
@@ -270,6 +278,14 @@ iTngPrimeTimeoutMs=2000
 
         if (GetConfigOptionInt("Body", "iTngPrimeTimeoutMs", &options.tngPrimeTimeoutMs, 100, 30000)) {
             spdlog::info("Config: [Body] iTngPrimeTimeoutMs = {}", options.tngPrimeTimeoutMs);
+        }
+
+        if (GetConfigOptionBool("Body", "bEnableSkin", &options.enableSkin)) {
+            spdlog::info("Config: [Body] bEnableSkin = {}", options.enableSkin);
+        }
+
+        if (GetConfigOptionInt("Body", "iSkinApplyDebounceMs", &options.skinApplyDebounceMs, 0, 5000)) {
+            spdlog::info("Config: [Body] iSkinApplyDebounceMs = {}", options.skinApplyDebounceMs);
         }
 
         if (GetConfigOptionBool("Menu", "bImportSlaveTats", &options.importSlaveTats)) {

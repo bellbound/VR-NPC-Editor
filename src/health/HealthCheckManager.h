@@ -24,7 +24,8 @@ namespace NPCEditor::Health {
         Body,           // the OBody preset grid
         Weight,         // the weight cycle button
         ClothesToggle,  // undress/redress
-        Tng             // the TNG addon stepper
+        Tng,            // the TNG addon stepper
+        Skin            // the OSkin skin stepper
     };
 
     // Probes what can be probed this early: 3DUI, HIGGS, RaceMenu, OBody.
@@ -43,6 +44,7 @@ namespace NPCEditor::Health {
     // Overlays can be committed for this specific actor (unique, with an editorID).
     bool CanEditOverlays(RE::Actor* actor);
     bool CanEditBody(RE::Actor* actor);
+    bool CanEditSkin(RE::Actor* actor);
 
     // Weight lives on the base record, which non-unique actors share.
     bool CanEditWeight(RE::Actor* actor);

@@ -28,9 +28,11 @@ Four rows: what the actor is already wearing, a stepper that browses one overlay
 
 ### Body editor
 
-Four steppers and a tool row: BodySlide preset, weight in 25% steps, and — when [The New Gentleman](https://www.nexusmods.com/skyrimspecialedition/mods/104215) is installed — its addon list for that actor and the size category that goes with it.
+Up to five steppers and a tool row: BodySlide preset, weight in 25% steps, and — when [The New Gentleman](https://www.nexusmods.com/skyrimspecialedition/mods/104215) is installed — its addon list for that actor and the size category that goes with it.
 
-With all four on offer they pack into two columns of two — weight over preset, addon over size — above the tool row, which halves the menu's height. Any of them missing and it falls back to the single column it has always been: a square with a hole in it reads as a menu that has broken.
+With [OSkin NG](https://www.nexusmods.com/skyrimspecialedition/mods/199146) installed there is a skin stepper too: the skins that fit the actor, put on once you rest on one. Tapping its icon hands the actor back to OSkin's rules.
+
+With preset, weight, addon and size on offer they pack into two columns of two — weight over preset, addon over size — above the tool row, which halves the menu's height. Any of them missing and it falls back to the single column it has always been: a square with a hole in it reads as a menu that has broken.
 
 Both editors share one **edit session**: undo reverts everything since you opened the NPC, across both.
 
@@ -45,7 +47,8 @@ Both editors share one **edit session**: undo reverts everything since you opene
 | [HIGGS](https://www.nexusmods.com/skyrimspecialedition/mods/43930) | required | grabbing the NPC is the only way in |
 | [RacemenuVR](https://www.nexusmods.com/skyrimspecialedition/mods/156898) | overlay editor | SKEE, which owns the overlay slots |
 | [Overlay Distribution Framework](https://www.nexusmods.com/skyrimspecialedition/mods/155120) | overlay editor | the pack manifests, and persistence |
-| [OBody NG](https://www.nexusmods.com/skyrimspecialedition/mods/77016) | body editor | presets and weight |
+| [OBody NG](https://www.nexusmods.com/skyrimspecialedition/mods/77016) | body editor | presets and weight; 4.4 and 5.x both work |
+| [OSkin NG](https://www.nexusmods.com/skyrimspecialedition/mods/199146) 1.2 or newer | optional | adds the skin stepper, and opens the body editor without OBody too |
 | [The New Gentleman](https://www.nexusmods.com/skyrimspecialedition/mods/104215) | optional | adds the addon stepper |
 
 A missing optional dependency hides a feature and says so in the log; it never pops a notification. `HealthCheckManager` is the one place that knows what is installed and what that permits — every conditional button and eligibility test asks it rather than null-checking an interface of its own.
@@ -74,7 +77,7 @@ ODF is still required, but only as a catalog: its `ODF_mod_configs` are where th
 |---|---|
 | `[General]` | `logLevel` |
 | `[Menu]` | `fElementScale`, `sDefaultPack`, `bImportSlaveTats`, `bPreloadCatalog` |
-| `[Body]` | `bEnableBodyMenu`, `bEnableWeightButton`, `bEnableTngAddon`, `iPresetRepeatDelayMs`, `iPresetRepeatIntervalMs`, `iWeightResetDebounceMs`, `iTngApplyDebounceMs`, `iTngPrimeTimeoutMs` |
+| `[Body]` | `bEnableBodyMenu`, `bEnableWeightButton`, `bEnableTngAddon`, `iPresetRepeatDelayMs`, `iPresetRepeatIntervalMs`, `iWeightResetDebounceMs`, `iTngApplyDebounceMs`, `iTngPrimeTimeoutMs`, `bEnableSkin`, `iSkinApplyDebounceMs` |
 
 ---
 
@@ -104,6 +107,7 @@ src/
   overlay/        catalog, applied state, colours, ODF writer, SlaveTats import
   skee/           RaceMenu's overlay slots, via the NiOverride Papyrus globals
   obody/          OBody NG's C++ interface
+  oskin/          OSkin NG's C++ interface
   tng/            The New Gentleman, via the Papyrus VM
   papyrus/        async bridge to other mods' Papyrus surfaces
   health/         what is installed and what that permits

@@ -17,6 +17,7 @@ set(sources ${sources}
     src/overlay/OverlayColors.cpp
     src/overlay/SlaveTatsImport.cpp
     src/obody/ObodyBridge.cpp
+    src/oskin/OskinBridge.cpp
     src/health/HealthCheckManager.cpp
     src/menu/OverlayMenuManager.cpp
     src/menu/BodyMenuManager.cpp

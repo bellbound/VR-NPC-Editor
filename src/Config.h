@@ -23,6 +23,8 @@ namespace Config {
         bool enableTngAddon      = true;   // Show the TNG addon stepper, if TNG is installed
         int  tngApplyDebounceMs  = 400;    // Minimum gap between TNG addon writes
         int  tngPrimeTimeoutMs   = 2000;   // Give up waiting for TNG's Papyrus answers after this
+        bool enableSkin          = true;   // Show the skin stepper, if OSkin is installed
+        int  skinApplyDebounceMs = 250;    // Rest on a skin this long before it is loaded
     };
 
     extern Options options;

@@ -24,6 +24,7 @@ set(headers ${headers}
     src/overlay/OverlayColors.h
     src/overlay/SlaveTatsImport.h
     src/obody/ObodyBridge.h
+    src/oskin/OskinBridge.h
     src/health/HealthCheckManager.h
     src/dressup/UndressManager.h
     src/menu/OverlayMenuManager.h
@@ -34,6 +35,7 @@ set(headers ${headers}
     src/api/ThreeDUIActorMenu.h
     src/external/skee/IPluginInterface.h
     src/external/obody/API.h
+    src/external/oskin/OSkinAPI.h
     external/VRManagerAPI.h
     external/PapyrusVRTypes.h
     external/VRHookAPI.h

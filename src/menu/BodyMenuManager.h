@@ -19,6 +19,9 @@ namespace NPCEditor {
     // falls back to the single column it has always been: a square with a hole in it
     // reads as a menu that has broken rather than as one with less to offer.
     //
+    // With OSkin installed there is a fifth, the skin: above both columns of the square,
+    // or in the column between the weight and the addon.
+    //
     // The two TNG steppers are the odd ones out. Presets and weight read their current
     // value from loaded forms on the spot; TNG has no C++ interface, so its rows' contents
     // have to come back through the Papyrus VM, which answers a frame or more after
@@ -63,6 +66,7 @@ namespace NPCEditor {
         void PopulateWeightRow();
         void PopulateAddonRow();
         void PopulateSizeRow();
+        void PopulateSkinRow();
         void PopulateToolRow();
 
         // Whether every stepper is on offer, and so whether the menu is a square about
@@ -89,6 +93,16 @@ namespace NPCEditor {
         void CommitWeight();
         void UpdateWeightText();
         void SyncWeightStep();
+
+        // OSkin skin
+        void LoadSkins();
+        void StepSkin(int delta);
+        void FollowSkinRules();
+        void CommitSkin();
+        void UpdateSkinText();
+        std::wstring SkinLabel() const;
+        std::wstring SkinTooltip() const;
+        bool HasSkinRow() const { return m_skins.size() > 1; }
 
         // TNG size
         void StepSize(int delta);
@@ -123,11 +137,13 @@ namespace NPCEditor {
         P3DUI::ScrollableContainer* m_weightRow = nullptr;
         P3DUI::ScrollableContainer* m_addonRow = nullptr;
         P3DUI::ScrollableContainer* m_sizeRow = nullptr;
+        P3DUI::ScrollableContainer* m_skinRow = nullptr;
         P3DUI::ScrollableContainer* m_toolRow = nullptr;
         P3DUI::Text* m_presetText = nullptr;
         P3DUI::Text* m_weightText = nullptr;
         P3DUI::Text* m_addonText = nullptr;
         P3DUI::Text* m_sizeText = nullptr;
+        P3DUI::Text* m_skinText = nullptr;
         P3DUI::Text* m_infoText = nullptr;
 
         // The centre of each stepper, kept so its tooltip and its gauge texture can be
@@ -137,6 +153,7 @@ namespace NPCEditor {
         P3DUI::Element* m_weightIcon = nullptr;
         P3DUI::Element* m_addonIcon = nullptr;
         P3DUI::Element* m_sizeIcon = nullptr;
+        P3DUI::Element* m_skinIcon = nullptr;
 
         bool m_open = false;
         RE::ActorHandle m_npcHandle;
@@ -196,9 +213,18 @@ namespace NPCEditor {
         bool m_tngSizePending = false;
         Clock::time_point m_tngSizeRequestedAt{};
 
+        // The skins that fit the actor. The first entry is empty and stands for the game's
+        // own skin, so one entry means there is nothing to choose.
+        std::vector<std::string> m_skins;
+        size_t m_skinIndex = 0;
+        bool m_skinPicked = false;   // false: OSkin's rules chose it
+        bool m_skinPending = false;
+        Clock::time_point m_skinRequestedAt{};
+
         // Which of the two layouts the rows are currently placed in. LayoutRows compares
         // against it to tell an actual move from a re-place at the same coordinates, and
         // only a move has to take its rows down and put them back up.
         bool m_gridLayout = false;
+        bool m_skinLayout = false;
     };
 }

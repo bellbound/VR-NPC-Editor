@@ -82,7 +82,7 @@ There are no known incompatibilities - please let me know if you find one.[/size
 [color=#ffe599][size=4][b]How it Works[/b][/size][/color]
 [spoiler][size=4]Overlays are written into RaceMenu's overlay slots, which is the same place every other overlay mod puts them, and they are written to stay: RaceMenu saves them with your game and puts them back on load, in the same slot and the same colour you chose. Nothing is written outside RaceMenu.
 
-Presets and weight are handed straight to OBody NG, and addons to The New Gentleman.
+Presets and weight are handed straight to OBody NG, and addons to The New Gentleman. With [url=https://www.nexusmods.com/skyrimspecialedition/mods/199146]OSkin NG[/url] installed you can pick a skin for the NPC as well.
 
 Overlay Distribution Framework is still needed, but only for its pack list - it is where the menu learns which overlay packs you have installed. Nothing you put on anyone is announced to it, so nothing you own quietly joins the pools other mods' distribution rules draw from.[/size][/spoiler]
 
@@ -115,7 +115,7 @@ Weight is stored on the base record, so that stepper also only appears on unique
 [center][color=#ffd966][size=5][b]F.A.Q[/b][/size][/color][/center]
 
 [color=#ffe599][size=4][b]Nothing happens when I grab an NPC.[/b][/size][/color]
-[size=4]Check that 3DUI and HIGGS are installed. If they are, the NPC may simply have nothing on offer - the overlay editor needs a unique named NPC, and the body editor needs OBody NG.[/size]
+[size=4]Check that 3DUI and HIGGS are installed. If they are, the NPC may simply have nothing on offer - the overlay editor needs a unique named NPC, and the body editor needs OBody NG or OSkin NG.[/size]
 
 [color=#ffe599][size=4][b]I only get one icon when I pull the trigger.[/b][/size][/color]
 [size=4]That is the menu telling you only one editor applies to that actor, so it opens it straight away rather than asking.[/size]

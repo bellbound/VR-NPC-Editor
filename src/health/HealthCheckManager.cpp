@@ -9,6 +9,7 @@
 #include "higgsinterface001.h"
 #include "NpcUtils.h"
 #include "obody/ObodyBridge.h"
+#include "oskin/OskinBridge.h"
 #include "skee/SkeeBridge.h"
 #include "tng/TngBridge.h"
 
@@ -20,6 +21,7 @@ namespace NPCEditor::Health {
         constexpr const char* kOdf = "Overlay Distribution Framework";
         constexpr const char* kObody = "OBody NG";
         constexpr const char* kTng = "The New Gentleman";
+        constexpr const char* kOskin = "OSkin NG";
         constexpr const char* kIcons = "VR NPC Editor icons";
 
         // Every texture the two menus can hand to 3DUI. A missing one is invisible in
@@ -34,7 +36,7 @@ namespace NPCEditor::Health {
             // Discard and keep, in both menus.
             "cross.dds", "check.dds",
             "weight_0.dds", "weight_25.dds", "weight_50.dds", "weight_75.dds", "weight_100.dds",
-            "tng-addon.dds", "tng-addon_highlight.dds",
+            "tng-addon.dds", "tng-addon_highlight.dds", "skin.dds",
             "tng-size_0.dds", "tng-size_25.dds", "tng-size_50.dds", "tng-size_75.dds",
             "tng-size_100.dds",
             // Undo and redo, both faces each.
@@ -152,6 +154,12 @@ namespace NPCEditor::Health {
             dep.detail = Obody::GetStatus();
         }
 
+        void ProbeOskin() {
+            auto& dep = Slot(kOskin, false);
+            dep.present = Oskin::IsAvailable();
+            dep.detail = Oskin::GetStatus();
+        }
+
         // Runs at kDataLoaded only. Unlike the others this probe resolves a Papyrus
         // script type, which loads the .pex - there is nothing to load it from during
         // the early pass, so asking then would record a false absence.
@@ -167,6 +175,7 @@ namespace NPCEditor::Health {
         ProbeHiggs();
         ProbeRaceMenu();
         ProbeObody();
+        ProbeOskin();
         ProbeOdf();
         ProbeIcons();
     }
@@ -177,6 +186,7 @@ namespace NPCEditor::Health {
         ProbeHiggs();
         ProbeRaceMenu();
         ProbeObody();
+        ProbeOskin();
         ProbeTng();
         ProbeOdf();
         ProbeIcons();
@@ -186,12 +196,13 @@ namespace NPCEditor::Health {
             const char* mark = dep.present ? "OK  " : (dep.required ? "FAIL" : "----");
             spdlog::info("  [{}] {}: {}", mark, dep.name, dep.detail);
         }
-        spdlog::info("  features: overlays={} body={} weight={} clothes={} tng={}",
+        spdlog::info("  features: overlays={} body={} weight={} clothes={} tng={} skin={}",
                      IsFeatureAvailable(Feature::Overlays),
                      IsFeatureAvailable(Feature::Body),
                      IsFeatureAvailable(Feature::Weight),
                      IsFeatureAvailable(Feature::ClothesToggle),
-                     IsFeatureAvailable(Feature::Tng));
+                     IsFeatureAvailable(Feature::Tng),
+                     IsFeatureAvailable(Feature::Skin));
         spdlog::info("------------------------");
 
         // Repeated above error level, because a blank menu looks like a broken mod and
@@ -207,13 +218,16 @@ namespace NPCEditor::Health {
             case Feature::Overlays:
                 return Present(kRaceMenu) && Present(kOdf);
             case Feature::Body:
-                return Config::options.enableBodyMenu && Present(kObody);
+                return Config::options.enableBodyMenu &&
+                       (Present(kObody) || IsFeatureAvailable(Feature::Skin));
             case Feature::Weight:
                 return Config::options.enableWeightButton && Present(kObody);
             case Feature::ClothesToggle:
                 return true;
             case Feature::Tng:
                 return Config::options.enableTngAddon && Present(kTng);
+            case Feature::Skin:
+                return Config::options.enableSkin && Present(kOskin);
             default:
                 return false;
         }
@@ -225,7 +239,12 @@ namespace NPCEditor::Health {
     }
 
     bool CanEditBody(RE::Actor* actor) {
-        return actor && IsFeatureAvailable(Feature::Body);
+        if (!actor || !IsFeatureAvailable(Feature::Body)) return false;
+        return Present(kObody) || CanEditSkin(actor);
+    }
+
+    bool CanEditSkin(RE::Actor* actor) {
+        return IsFeatureAvailable(Feature::Skin) && Oskin::IsSkinnable(actor);
     }
 
     bool CanEditWeight(RE::Actor* actor) {
